@@ -1,138 +1,132 @@
-# Web-based macOS Portfolio
+# Macfolio — An Interactive macOS-Inspired Portfolio
 
-An interactive portfolio website that recreates the look and feel of a macOS desktop in the browser. The interface is built with React and Vite, styled with SCSS, and organized around movable desktop windows that expose the portfolio content as familiar macOS applications.
+Macfolio is an interactive portfolio experience that brings the familiarity of a macOS desktop to the browser. Built with React and Vite and styled with SCSS, it presents portfolio content through draggable, resizable application windows, a desktop dock, and an interactive terminal.
 
-Live site: [vishwakarmasanket.github.io/Web_based_MAC_OS](https://vishwakarmasanket.github.io/Web_based_MAC_OS/)
+**Live demo:** [vishwakarmasanket.github.io/Macfolio](https://vishwakarmasanket.github.io/Macfolio/)
 
-**Developer documentation:** [Read the detailed Technical Reference](docs/TECHNICAL_REFERENCE.md) for architecture, window lifecycle, component flows, static data contracts, build/deployment details, and known implementation limitations.
+**Technical documentation:** [Technical Reference](docs/TECHNICAL_REFERENCE.md) — architecture, window lifecycle, component flows, data contracts, build and deployment details, and known implementation limitations.
 
 ## Overview
 
-The application opens as a desktop-style portfolio rather than a traditional webpage. Visitors can use the dock to launch portfolio tools, drag and resize each window, and close windows with the red traffic-light control.
+Instead of presenting projects and experience on a conventional scrolling page, Macfolio opens as a desktop-style environment. Visitors can launch applications from the dock, move and resize windows, and explore different parts of the portfolio through familiar desktop interactions.
 
-The available applications are:
+### Desktop applications
 
-| Application | Purpose |
+| Application | Description |
 | --- | --- |
-| GitHub | Displays project cards loaded from `src/assets/github.json`. |
-| Notes | Loads and displays the portfolio note stored in `public/note.txt`. |
-| Resume | Embeds the PDF resume from `public/MyResume.pdf`. |
-| Spotify | Embeds a Spotify playlist in an application window. |
-| Terminal | Provides an interactive portfolio shell with commands such as `about`, `skills`, `projects`, and `contact`. |
-| Calendar | Opens Google Calendar in a new browser tab. |
-| Mail | Opens a pre-addressed email in the visitor’s mail client. |
-| LinkedIn | Opens the portfolio owner’s LinkedIn profile in a new browser tab. |
+| **GitHub** | Browses project cards populated from `src/assets/github.json`. |
+| **Notes** | Displays portfolio notes from `public/note.txt`. |
+| **Resume** | Embeds the PDF resume from `public/MyResume.pdf`. |
+| **Spotify** | Displays an embedded Spotify playlist. |
+| **Terminal** | Provides an interactive portfolio shell with commands such as `about`, `skills`, `projects`, and `contact`. |
+| **Calendar** | Opens Google Calendar in a new browser tab. |
+| **Mail** | Opens a pre-addressed email in the visitor’s configured mail client. |
+| **LinkedIn** | Opens the portfolio owner’s LinkedIn profile. |
 
 ## Features
 
-- macOS-inspired top navigation bar and dock
+- macOS-inspired desktop layout with a top navigation bar and dock
 - Dock icons with application launch actions
-- Draggable and resizable windows powered by `react-rnd`
-- macOS-style close control for every internal window
-- Glassmorphism, dark-mode styling, blur effects, and responsive sizing
+- Draggable and resizable application windows powered by `react-rnd`
+- macOS-style traffic-light close controls
+- Glassmorphism, translucent surfaces, blur effects, and dark styling
+- Responsive window sizing
 - Project cards with images, descriptions, technology tags, repository links, and optional demo links
-- Embedded PDF resume viewer
-- Embedded Spotify playlist
+- Embedded PDF resume viewer and Spotify playlist
 - Interactive terminal with portfolio-specific commands
-- GitHub Pages deployment workflow through the `gh-pages` package
+- GitHub Pages deployment using `gh-pages`
 
 ## Technology stack
 
-- React 19
-- Vite 7
-- SCSS/Sass
-- `react-rnd` for window movement and resizing
-- `react-console-emulator` for the terminal interface
-- `react-syntax-highlighter` for formatted note content
-- `react-markdown` for markdown-related rendering support
-- `gh-pages` for deployment
+| Technology | Role |
+| --- | --- |
+| React 19 | UI and component architecture |
+| Vite 7 | Development server and build tooling |
+| SCSS / Sass | Styling |
+| `react-rnd` | Draggable and resizable windows |
+| `react-console-emulator` | Interactive terminal |
+| `react-syntax-highlighter` | Syntax-highlighted note content |
+| `react-markdown` | Markdown rendering support |
+| `gh-pages` | GitHub Pages deployment |
 
 ## Project structure
 
 ```text
 .
 ├── public/
-│   ├── doc-icons/          # Dock application icons
-│   ├── navbar-icons/       # Top navigation icons
-│   ├── MyResume.pdf        # Embedded resume
-│   ├── note.txt            # Notes window content
-│   └── wallpaper*.jpg      # Desktop wallpapers
+│   ├── doc-icons/             # Dock application icons
+│   ├── navbar-icons/          # Top navigation icons
+│   ├── MyResume.pdf           # Embedded resume
+│   ├── note.txt               # Notes window content
+│   └── wallpaper*.jpg         # Desktop wallpapers
 ├── src/
 │   ├── assets/
-│   │   └── github.json     # Portfolio project data
+│   │   └── github.json        # Portfolio project data
 │   ├── components/
-│   │   ├── Dock.jsx        # Dock and external link actions
-│   │   ├── Nav.jsx         # Top navigation bar
-│   │   ├── DateTime.jsx    # Live date/time display
+│   │   ├── Dock.jsx           # Dock and external link actions
+│   │   ├── Nav.jsx            # Top navigation bar
+│   │   ├── DateTime.jsx       # Live date and time display
 │   │   └── windows/
-│   │       ├── MacWindow.jsx  # Shared draggable/resizable window shell
+│   │       ├── MacWindow.jsx  # Shared window shell
 │   │       ├── Github.jsx     # Project browser
 │   │       ├── Note.jsx       # Notes viewer
 │   │       ├── Resume.jsx     # Resume viewer
 │   │       ├── Spotify.jsx    # Spotify embed
 │   │       └── Cli.jsx        # Interactive terminal
-│   ├── App.jsx              # Application state and window composition
-│   ├── app.scss             # Global desktop styling
-│   └── main.jsx             # React entry point
+│   ├── App.jsx                # Application state and window composition
+│   ├── app.scss               # Global desktop styling
+│   └── main.jsx               # Application entry point
+├── docs/
+│   └── TECHNICAL_REFERENCE.md # Detailed developer documentation
 ├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-## How the application works
+## How it works
 
-`App.jsx` owns a `windowsState` object with one Boolean value per internal application:
+The application state in `App.jsx` tracks whether each internal application window is open. The dock updates this state when a visitor launches an application; each window uses the shared close action to update its own state when dismissed.
 
-```js
-{
-  github: false,
-  note: false,
-  resume: false,
-  spotify: false,
-  cli: false
-}
-```
+The internal applications share the `MacWindow` component, which provides:
 
-The dock receives this state and its setter. Clicking an internal application changes the relevant value to `true`, which mounts that window. Each window receives the same setter and uses its red close control to set its own value back to `false`.
+- A consistent macOS-style title bar
+- A drag handle through the `.nav` element
+- Resize handles supplied by `react-rnd`
+- A shared close action
+- A scrollable content area
 
-All internal applications use `MacWindow`, which provides:
+External actions such as Calendar, Mail, and LinkedIn open outside the application rather than creating an internal desktop window.
 
-- a consistent macOS-style title bar
-- draggable behavior through the `.nav` drag handle
-- resize handles through `react-rnd`
-- a shared close action
-- a scrollable content area for each application
+## Getting started
 
-External actions such as Calendar, Mail, and LinkedIn do not create an internal window. They open a new browser tab or hand off to the visitor’s configured mail client.
+### Requirements
 
-## Requirements
-
-- Node.js 20.19+ or 22.12+ (required by the Vite 7 version declared in this repository)
+- Node.js 20.19+ or 22.12+
 - npm 9 or newer
 - A modern browser with support for CSS backdrop filters and embedded content
 
-## Local development
+### Installation
 
-1. Clone the repository:
+Clone the repository:
 
-   ```bash
-   git clone https://github.com/VishwakarmaSanket/Web_based_MAC_OS.git
-   cd Web_based_MAC_OS
-   ```
+```bash
+git clone https://github.com/VishwakarmaSanket/Macfolio.git
+cd Macfolio
+```
 
-2. Install dependencies:
+Install dependencies:
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-3. Start the development server:
+Start the development server:
 
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run dev
+```
 
-4. Open the local URL printed by Vite, usually `http://localhost:5173`.
+Open the local URL printed by Vite, usually [http://localhost:5173](http://localhost:5173).
 
 Vite provides hot module replacement, so changes to React and SCSS files appear without a full manual refresh.
 
@@ -146,7 +140,7 @@ Vite provides hot module replacement, so changes to React and SCSS files appear 
 | `npm run lint` | Runs ESLint across the project. |
 | `npm run deploy` | Builds and publishes `dist/` using `gh-pages`. |
 
-Before deploying, it is recommended to run:
+Before deploying, run the checks:
 
 ```bash
 npm run lint
@@ -154,36 +148,38 @@ npm run build
 npm run preview
 ```
 
-## Customization guide
+## Customization
 
-### Update portfolio projects
+### Update projects
 
-Edit [`src/assets/github.json`](src/assets/github.json). Each project should provide the fields consumed by `Github.jsx`:
+Edit `src/assets/github.json` to update the projects shown in the GitHub application. Keep the property names aligned with the fields read by `src/components/windows/Github.jsx`.
+
+A project entry follows this general structure:
 
 ```json
 {
   "id": 1,
   "image": "https://example.com/project-image.jpg",
   "title": "Project title",
-  "description": "Short project description.",
+  "description": "A short project description.",
   "tags": ["React", "SCSS"],
   "repolink": "https://github.com/owner/repository",
   "demolink": "https://example.com/demo"
 }
 ```
 
-`demolink` is optional. The repository link is always displayed. The current JSON file uses `repoLink`/`demoLink`, while `Github.jsx` reads `repolink`/`demolink`; these names are case-sensitive, so align them in source for the intended links to render.
+The demo link is optional. Check the component’s data mapping when changing field names; JavaScript property names are case-sensitive.
 
-### Update personal content
+### Update personal content and links
 
 - Edit `public/note.txt` to change the Notes application content.
 - Replace `public/MyResume.pdf` to update the embedded resume.
-- Update the links and labels in `src/components/Dock.jsx` and `src/components/Nav.jsx`.
-- Update the terminal responses and available commands in `src/components/windows/Cli.jsx`.
+- Update external links and labels in `src/components/Dock.jsx` and `src/components/Nav.jsx`.
+- Update terminal responses and available commands in `src/components/windows/Cli.jsx`.
 
 ### Update the visual theme
 
-Global styles are in `src/app.scss`. Component-specific styles are colocated with their components, for example:
+Global styles are maintained in `src/app.scss`. Component-specific styles are colocated with their components, including:
 
 - `src/components/dock.scss`
 - `src/components/nav.scss`
@@ -191,64 +187,74 @@ Global styles are in `src/app.scss`. Component-specific styles are colocated wit
 - `src/components/windows/github.scss`
 - `src/components/windows/cli.scss`
 
-The desktop background assets are stored in `public/`. When adding assets, use the same public-path conventions as the existing components so they work in both development and GitHub Pages builds.
+Desktop background assets are stored in `public/`. Follow the existing public-asset path conventions so assets work in both development and the GitHub Pages deployment.
 
-### Add another internal application
+### Add an application window
 
-1. Create a component in `src/components/windows/`.
+1. Create the application component inside `src/components/windows/`.
 2. Wrap its content with `MacWindow`.
-3. Add a Boolean for the application in `App.jsx`.
+3. Add an application state flag in `App.jsx`.
 4. Render the window conditionally in `App.jsx`.
 5. Add a dock icon and launch handler in `Dock.jsx`.
-6. Add a colocated SCSS file for the application-specific layout.
+6. Add a colocated SCSS file for application-specific styling.
 
-## Deployment to GitHub Pages
+## Deployment
 
-The project uses the `gh-pages` package and the `deploy` script:
+Macfolio is deployed to GitHub Pages using the `gh-pages` package.
+
+Run:
 
 ```bash
 npm run deploy
 ```
 
-The command builds the site and publishes the generated `dist/` directory. The repository must have GitHub Pages configured to serve the published branch. If the repository name or deployment location changes, review the public asset paths and Vite base-path configuration before publishing.
+The script builds the application and publishes the generated `dist/` directory. Ensure GitHub Pages is configured to serve the deployment branch.
+
+Because this is a project site, Vite’s `base` setting must match the repository path:
+
+```js
+base: '/Macfolio/'
+```
+
+If the repository name changes again, update the base path and any hardcoded repository or deployment URLs before building and deploying.
 
 ## Troubleshooting
 
-### The Spotify player appears in compact mode
+### Spotify appears in compact mode
 
-The Spotify embed changes its layout based on the available height. The project reserves a minimum height for the Spotify window, but resizing the window to a very small height can still cause the compact layout. Enlarge the window to restore the playlist view.
+The Spotify embed adapts to the available window height. Enlarge the Spotify window if the playlist is displayed in its compact layout.
 
 ### A window opens off-screen
 
-Default window dimensions and coordinates are configured in `src/components/windows/MacWindow.jsx`. Adjust the `default` `x`, `y`, `width`, or `height` values if the target screen size requires a different starting position.
+Default window dimensions and coordinates are configured in `src/components/windows/MacWindow.jsx`. Adjust the initial position and dimensions to suit the target screen size.
 
 ### The resume does not display
 
-Confirm that `public/MyResume.pdf` exists and that the browser allows embedded PDF documents. The Resume application uses an HTML `<embed>` element, so browser PDF support is required.
+Confirm that `public/MyResume.pdf` exists and that the browser supports embedded PDF documents. The Resume application uses an HTML `<embed>` element.
 
 ### External links do not open
 
-Check browser popup and mail-client permissions. Calendar, LinkedIn, GitHub, and email actions intentionally open outside the React application.
+Check browser popup permissions and whether a mail client is configured. Calendar, LinkedIn, GitHub, and email actions intentionally open outside the React application.
 
 ### Assets work locally but not after deployment
 
-GitHub Pages serves the application from a repository subpath. Internal asset references should use `import.meta.env.BASE_URL` where appropriate. Also confirm that filenames and letter casing exactly match the files in `public/`.
+GitHub Pages serves this project from a repository subpath. Use `import.meta.env.BASE_URL` for internal asset paths where appropriate, and verify that asset filenames and letter casing match exactly.
 
 ## Known limitations
 
-- The Calendar, Mail, LinkedIn, and some terminal commands depend on external services or the visitor’s local browser configuration.
-- The Spotify player depends on Spotify’s iframe availability and embed behavior.
+- Calendar, Mail, LinkedIn, and some terminal commands depend on external services or the visitor’s browser configuration.
+- Spotify playback and display depend on Spotify’s iframe embed behavior.
 - Window positions are initialized from defaults and are not persisted between page loads.
-- The current Notes viewer displays the fetched text with syntax highlighting rather than providing an editable note-taking experience.
-- The project is primarily a visual portfolio experience; it is not intended to be a full operating-system simulation.
+- The Notes application displays fetched text; it is not an editable note-taking application.
+- Macfolio is a portfolio presentation experience, not a full operating-system simulation.
 
 ## Author
 
-Developed by **Sanket Vishwakarma**, a UI/UX and product designer interested in front-end development and data-driven applications.
+**Sanket Vishwakarma**
 
-- GitHub: [VishwakarmaSanket](https://github.com/VishwakarmaSanket)
+- GitHub: [@VishwakarmaSanket](https://github.com/VishwakarmaSanket)
 - LinkedIn: [Sanket Vishwakarma](https://www.linkedin.com/in/sanket-vishwakarma-361224338/)
 
 ## License
 
-No license file is currently included in the repository. If this project is intended for reuse or redistribution, add a license that reflects the author’s preferred terms.
+No license file is currently included in this repository. Add a license if you intend to define permissions for reuse, modification, or redistribution.
