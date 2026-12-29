@@ -156,6 +156,9 @@ npm run preview
 │   ├── App.jsx                 # Application state and window composition
 │   ├── app.scss                # Global desktop styling
 │   └── main.jsx                # Application entry point
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # Builds and deploys to GitHub Pages
 ├── docs/
 │   └── TECHNICAL_REFERENCE.md  # Detailed developer documentation
 ├── index.html
@@ -207,16 +210,38 @@ Global styles are in `src/app.scss`. Component styles are colocated with their c
 
 ## Deployment
 
-Macfolio is deployed using GitHub Pages and the `gh-pages` package.
+Macfolio is automatically built and deployed to **GitHub Pages** with GitHub Actions.
 
-```bash
-npm run deploy
-```
+### Automatic deployment
 
-For a GitHub Pages project site, the Vite base path must match the repository name:
+The workflow is defined in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Whenever code is pushed to `main` (or the workflow is started manually), it:
+
+1. Checks out the repository.
+2. Sets up Node.js 22.
+3. Installs the locked dependencies with `npm ci`.
+4. Creates the production build with `npm run build`.
+5. Publishes the contents of `dist/` to the `gh-pages` branch.
+
+To enable GitHub Pages for the repository, open **Settings → Pages** and configure:
+
+- **Source:** Deploy from a branch
+- **Branch:** `gh-pages`
+- **Folder:** `/ (root)`
+
+The Vite base path in `vite.config.js` must match the repository name so that generated asset URLs work on the project site:
 
 ```js
 base: '/Macfolio/'
+```
+
+After pushing changes to `main`, check the [GitHub Actions workflow runs](https://github.com/VishwakarmaSanket/Macfolio/actions/workflows/deploy.yml) for build and deployment status.
+
+### Manual deployment (optional)
+
+The repository also retains the `gh-pages` package and `npm run deploy` script for manual publishing:
+
+```bash
+npm run deploy
 ```
 
 Live site: [https://vishwakarmasanket.github.io/Macfolio/](https://vishwakarmasanket.github.io/Macfolio/)
